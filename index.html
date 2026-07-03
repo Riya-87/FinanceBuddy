@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance Buddy - Premium Financial Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/x-icon" href="assets/icons/favicon.ico">
+</head>
+<body>
+
+    <div id="preloader" class="preloader">
+        <div class="loader"></div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-wallet brand-icon"></i>
+                <h2>Finance<span>Buddy</span></h2>
+            </div>
+            <nav class="sidebar-menu">
+                <button class="nav-item active" data-target="dashboard-section">
+                    <i class="fa-solid fa-chart-pie"></i> Dashboard
+                </button>
+                <button class="nav-item" data-target="transactions-section">
+                    <i class="fa-solid fa-list-check"></i> Transactions
+                </button>
+                <button class="nav-item" data-target="budget-section">
+                    <i class="fa-solid fa-piggy-bank"></i> Goals & Budgets
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="theme-toggle" class="ripple-btn theme-btn">
+                    <i class="fa-solid fa-sun"></i> <span>Light Mode</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-title">
+                    <h1>Welcome Back, <span id="user-name">Investor</span></h1>
+                    <p class="date-string" id="current-date"></p>
+                </div>
+                <div class="header-actions">
+                    <button id="export-csv-btn" class="ripple-btn btn-secondary">
+                        <i class="fa-solid fa-file-csv"></i> Export CSV
+                    </button>
+                    <button id="open-modal-btn" class="ripple-btn btn-primary">
+                        <i class="fa-solid fa-plus"></i> Add Transaction
+                    </button>
+                </div>
+            </header>
+
+            <section id="dashboard-section" class="tab-content active-tab">
+                <div class="metrics-grid">
+                    <div class="glass-card metric-card balance">
+                        <div class="metric-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+                        <div class="metric-info">
+                            <h3>Total Balance</h3>
+                            <p id="total-balance">$0.00</p>
+                        </div>
+                    </div>
+                    <div class="glass-card metric-card income">
+                        <div class="metric-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                        <div class="metric-info">
+                            <h3>Total Income</h3>
+                            <p id="total-income">$0.00</p>
+                        </div>
+                    </div>
+                    <div class="glass-card metric-card expense">
+                        <div class="metric-icon"><i class="fa-solid fa-arrow-trend-down"></i></div>
+                        <div class="metric-info">
+                            <h3>Total Expenses</h3>
+                            <p id="total-expense">$0.00</p>
+                        </div>
+                    </div>
+                    <div class="glass-card metric-card savings">
+                        <div class="metric-icon"><i class="fa-solid fa-vault"></i></div>
+                        <div class="metric-info">
+                            <h3>Net Savings</h3>
+                            <p id="net-savings">$0.00</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="glass-card chart-wrapper main-chart">
+                        <h3>Financial Summary Over Time</h3>
+                        <div class="chart-container">
+                            <canvas id="lineChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="glass-card metric-card health-score-card">
+                        <h3>Financial Health Score</h3>
+                        <div class="gauge-container">
+                            <div class="gauge-body">
+                                <div id="gauge-fill" class="gauge-fill"></div>
+                                <div class="gauge-cover"><span id="health-score-val">0</span>%</div>
+                            </div>
+                        </div>
+                        <p id="health-feedback" class="health-feedback">No historical transactions detected.</p>
+                    </div>
+
+                    <div class="glass-card chart-wrapper sub-chart">
+                        <h3>Expense Breakdown</h3>
+                        <div class="chart-container">
+                            <canvas id="pieChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="glass-card chart-wrapper sub-chart">
+                        <h3>Income vs Expense</h3>
+                        <div class="chart-container">
+                            <canvas id="barChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="split-grid">
+                    <div class="glass-card list-card">
+                        <div class="card-header-actions">
+                            <h3>Recent Transactions</h3>
+                            <button class="view-all-link" id="link-to-tx">View All</button>
+                        </div>
+                        <div class="transaction-list-container">
+                            <ul id="recent-transaction-list" class="transaction-list"></ul>
+                        </div>
+                    </div>
+
+                    <div class="glass-card target-mini-card">
+                        <h3>Goals & Target Performance</h3>
+                        <div id="dashboard-budget-status" class="budget-status-box"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="transactions-section" class="tab-content">
+                <div class="glass-card filter-card">
+                    <h3>Filter & Search System</h3>
+                    <div class="filter-form-grid">
+                        <div class="form-group">
+                            <label for="search-input">Search Narrative</label>
+                            <input type="text" id="search-input" placeholder="e.g. Grocery, Salary...">
+                        </div>
+                        <div class="form-group">
+                            <label for="filter-type">Type</label>
+                            <select id="filter-type">
+                                <option value="all">All Items</option>
+                                <option value="income">Income Only</option>
+                                <option value="expense">Expense Only</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filter-category">Category</label>
+                            <select id="filter-category">
+                                <option value="all">All Categories</option>
+                                <option value="Salary">Salary</option>
+                                <option value="Freelance">Freelance</option>
+                                <option value="Investments">Investments</option>
+                                <option value="Food">Food</option>
+                                <option value="Rent">Rent</option>
+                                <option value="Utilities">Utilities</option>
+                                <option value="Entertainment">Entertainment</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filter-date">Date Range</label>
+                            <input type="date" id="filter-date">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card table-card">
+                    <div class="table-header">
+                        <h3>Transaction History Ledger</h3>
+                    </div>
+                    <div class="table-scroll-container">
+                        <table class="transaction-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Category</th>
+                                    <th>Method</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="master-table-body">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="budget-section" class="tab-content">
+                <div class="budget-grid-layout">
+                    <div class="glass-card settings-panel">
+                        <h3>Configure Target Allocation Rules</h3>
+                        <form id="budget-goals-form" class="standard-form">
+                            <div class="form-group">
+                                <label for="input-monthly-budget">Monthly Limit Target ($)</label>
+                                <input type="number" id="input-monthly-budget" step="0.01" required placeholder="3000">
+                            </div>
+                            <div class="form-group">
+                                <label for="input-savings-goal">Savings Milestone Target ($)</label>
+                                <input type="number" id="input-savings-goal" step="0.01" required placeholder="10000">
+                            </div>
+                            <button type="submit" class="ripple-btn btn-primary full-width-btn">Save Configuration Rules</button>
+                        </form>
+                    </div>
+
+                    <div class="glass-card visualization-panel">
+                        <h3>Active Progress Metrics</h3>
+                        <div class="progress-block">
+                            <div class="progress-lbl-container">
+                                <span>Monthly Expense Cap Progress</span>
+                                <span id="lbl-budget-pct">0%</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div id="progress-bar-budget" class="progress-bar-fill progress-normal"></div>
+                            </div>
+                            <p id="budget-warning-msg" class="warning-alert-text hidden-element">
+                                <i class="fa-solid fa-triangle-exclamation"></i> Critical: Monthly Target limit exceeded!
+                            </p>
+                        </div>
+
+                        <div class="progress-block margin-top-large">
+                            <div class="progress-lbl-container">
+                                <span>Savings Milestone Goal Achievement</span>
+                                <span id="lbl-savings-pct">0%</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div id="progress-bar-savings" class="progress-bar-fill progress-success"></div>
+                            </div>
+                            <p id="savings-success-msg" class="success-alert-text hidden-element">
+                                <i class="fa-solid fa-circle-check"></i> Brilliant! Goal Milestone Reached!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="transaction-modal" class="modal-overlay">
+        <div class="glass-card modal-window animate-fade-in">
+            <div class="modal-header">
+                <h3 id="modal-title-context">Log Transaction Data</h3>
+                <button id="close-modal-btn" class="close-icon-btn">&times;</button>
+            </div>
+            <form id="transaction-mutation-form">
+                <input type="hidden" id="edit-tx-id" value="">
+                <div class="form-group">
+                    <label for="tx-description">Narrative Description</label>
+                    <input type="text" id="tx-description" required placeholder="e.g. Shell Gas Station">
+                </div>
+                <div class="form-row-split">
+                    <div class="form-group">
+                        <label for="tx-amount">Amount ($)</label>
+                        <input type="number" id="tx-amount" step="0.01" min="0.01" required placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label for="tx-type">Transaction Vector</label>
+                        <select id="tx-type" required>
+                            <option value="income">Income</option>
+                            <option value="expense">Expense</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row-split">
+                    <div class="form-group">
+                        <label for="tx-category">Target Allocation Segment</label>
+                        <select id="tx-category" required>
+                            <option value="Salary">Salary</option>
+                            <option value="Freelance">Freelance</option>
+                            <option value="Investments">Investments</option>
+                            <option value="Food">Food</option>
+                            <option value="Rent">Rent</option>
+                            <option value="Utilities">Utilities</option>
+                            <option value="Entertainment">Entertainment</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="tx-method">Transaction Instrument</label>
+                        <select id="tx-method" required>
+                            <option value="Cash">Cash Account</option>
+                            <option value="Credit Card">Credit Card Layer</option>
+                            <option value="Debit Card">Debit Card/Checking</option>
+                            <option value="Bank Transfer">Direct Wire ACH</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="tx-date">Value Effective Date</label>
+                    <input type="date" id="tx-date" required>
+                </div>
+                <div class="modal-footer-actions">
+                    <button type="button" id="cancel-modal-btn" class="ripple-btn btn-secondary">Abandone Options</button>
+                    <button type="submit" class="ripple-btn btn-primary">Commit Entry</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
